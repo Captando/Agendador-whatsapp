@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agendador WhatsApp</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container py-5">
+        <!-- Header -->
+        <div class="text-center mb-5">
+            <div class="logo-icon mb-3">
+                <i class="bi bi-whatsapp"></i>
+            </div>
+            <h1 class="display-5 fw-bold">Agendador WhatsApp</h1>
+            <p class="text-muted">Agende mensagens para envio automático via API uazapi.dev</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Formulário de Agendamento -->
+            <div class="col-lg-5">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-success text-white">
+                        <i class="bi bi-calendar-plus me-2"></i>
+                        Novo Agendamento
+                    </div>
+                    <div class="card-body">
+                        <form id="formAgendamento">
+                            <!-- Número -->
+                            <div class="mb-3">
+                                <label for="numero" class="form-label">
+                                    <i class="bi bi-phone me-1"></i>
+                                    Número de Telefone
+                                </label>
+                                <input 
+                                    type="text" 
+                                    class="form-control" 
+                                    id="numero" 
+                                    placeholder="5511999998888"
+                                    pattern="^55\d{10,11}$"
+                                    required
+                                >
+                                <div class="form-text">
+                                    Formato: 55 + DDD + número (ex: 5511999998888)
+                                </div>
+                                <div class="invalid-feedback">
+                                    Número inválido. Use o formato: 55 + DDD + número
+                                </div>
+                            </div>
+
+                            <!-- Mensagem -->
+                            <div class="mb-3">
+                                <label for="mensagem" class="form-label">
+                                    <i class="bi bi-chat-text me-1"></i>
+                                    Mensagem
+                                </label>
+                                <textarea 
+                                    class="form-control" 
+                                    id="mensagem" 
+                                    rows="4" 
+                                    placeholder="Digite sua mensagem aqui..."
+                                    required
+                                ></textarea>
+                            </div>
+
+                            <!-- Data e Hora -->
+                            <div class="row mb-4">
+                                <div class="col-6">
+                                    <label for="data" class="form-label">
+                                        <i class="bi bi-calendar me-1"></i>
+                                        Data
+                                    </label>
+                                    <input 
+                                        type="date" 
+                                        class="form-control" 
+                                        id="data"
+                                        required
+                                    >
+                                </div>
+                                <div class="col-6">
+                                    <label for="hora" class="form-label">
+                                        <i class="bi bi-clock me-1"></i>
+                                        Hora
+                                    </label>
+                                    <input 
+                                        type="time" 
+                                        class="form-control" 
+                                        id="hora"
+                                        required
+                                    >
+                                </div>
+                            </div>
+
+                            <!-- Botão Submit -->
+                            <button type="submit" class="btn btn-success w-100" id="btnAgendar">
+                                <i class="bi bi-send me-2"></i>
+                                Agendar Mensagem
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista de Agendamentos -->
+            <div class="col-lg-7">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <span>
+                            <i class="bi bi-list-task me-2"></i>
+                            Agendamentos
+                        </span>
+                        <button class="btn btn-light btn-sm" id="btnAtualizar" title="Atualizar lista">
+                            <i class="bi bi-arrow-clockwise"></i>
+                        </button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Número</th>
+                                        <th>Mensagem</th>
+                                        <th>Data/Hora</th>
+                                        <th>Status</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabelaAgendamentos">
+                                    <!-- Dados carregados via JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="semAgendamentos" class="text-center text-muted py-5" style="display: none;">
+                            <i class="bi bi-inbox display-4 d-block mb-2"></i>
+                            Nenhum agendamento encontrado
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-5 text-muted">
+            <small>
+                <i class="bi bi-gear me-1"></i>
+                Worker verificando a cada 30 segundos
+            </small>
+        </div>
+    </div>
+
+    <!-- Toast para notificações -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="toast" class="toast" role="alert">
+            <div class="toast-header">
+                <i class="bi bi-bell me-2"></i>
+                <strong class="me-auto">Notificação</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="toastBody"></div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // ========================================================================
+        // UTILIDADES
+        // ========================================================================
+        
+        const toast = new bootstrap.Toast(document.getElementById('toast'));
+        
+        function mostrarNotificacao(mensagem, tipo = 'success') {
+            const toastEl = document.getElementById('toast');
+            const toastBody = document.getElementById('toastBody');
+            
+            toastEl.classList.remove('bg-success', 'bg-danger', 'text-white');
+            if (tipo === 'success') {
+                toastEl.classList.add('bg-success', 'text-white');
+            } else {
+                toastEl.classList.add('bg-danger', 'text-white');
+            }
+            
+            toastBody.textContent = mensagem;
+            toast.show();
+        }
+        
+        function formatarNumero(numero) {
+            // Formata: 5511999998888 -> (11) 99999-8888
+            if (numero.length >= 12) {
+                const ddd = numero.substring(2, 4);
+                const parte1 = numero.substring(4, 9);
+                const parte2 = numero.substring(9);
+                return `(${ddd}) ${parte1}-${parte2}`;
+            }
+            return numero;
+        }
+        
+        function formatarData(dataStr) {
+            // Formata: 2025-01-15 19:50:00 -> 15/01/2025 19:50
+            const [data, hora] = dataStr.split(' ');
+            const [ano, mes, dia] = data.split('-');
+            const [h, m] = hora.split(':');
+            return `${dia}/${mes}/${ano} ${h}:${m}`;
+        }
+        
+        function getStatusBadge(status) {
+            const badges = {
+                'pendente': '<span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>Pendente</span>',
+                'enviado': '<span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Enviado</span>',
+                'erro': '<span class="badge bg-danger"><i class="bi bi-exclamation-circle me-1"></i>Erro</span>'
+            };
+            return badges[status] || `<span class="badge bg-secondary">${status}</span>`;
+        }
+        
+        function truncarTexto(texto, maxLen = 50) {
+            if (texto.length <= maxLen) return texto;
+            return texto.substring(0, maxLen) + '...';
+        }
+        
+        // ========================================================================
+        // VALIDAÇÃO
+        // ========================================================================
+        
+        function validarNumero(numero) {
+            // Valida número brasileiro: 55 + DDD (2 dígitos) + número (8 ou 9 dígitos)
+            const regex = /^55\d{10,11}$/;
+            return regex.test(numero);
+        }
+        
+        // ========================================================================
+        // API
+        // ========================================================================
+        
+        async function carregarAgendamentos() {
+            try {
+                const response = await fetch('/api/agendamentos');
+                const result = await response.json();
+                
+                if (result.success) {
+                    renderizarTabela(result.data);
+                } else {
+                    console.error('Erro ao carregar:', result.error);
+                }
+            } catch (error) {
+                console.error('Erro ao carregar agendamentos:', error);
+            }
+        }
+        
+        async function criarAgendamento(dados) {
+            try {
+                const response = await fetch('/api/agendamentos', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(dados)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    mostrarNotificacao('Agendamento criado com sucesso!', 'success');
+                    carregarAgendamentos();
+                    return true;
+                } else {
+                    mostrarNotificacao(result.error || 'Erro ao criar agendamento', 'error');
+                    return false;
+                }
+            } catch (error) {
+                mostrarNotificacao('Erro de conexão', 'error');
+                return false;
+            }
+        }
+        
+        async function deletarAgendamento(id) {
+            if (!confirm('Deseja realmente remover este agendamento?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/agendamentos/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    mostrarNotificacao('Agendamento removido!', 'success');
+                    carregarAgendamentos();
+                } else {
+                    mostrarNotificacao(result.error || 'Erro ao remover', 'error');
+                }
+            } catch (error) {
+                mostrarNotificacao('Erro de conexão', 'error');
+            }
+        }
+        
+        // ========================================================================
+        // RENDERIZAÇÃO
+        // ========================================================================
+        
+        function renderizarTabela(agendamentos) {
+            const tbody = document.getElementById('tabelaAgendamentos');
+            const semAgendamentos = document.getElementById('semAgendamentos');
+            
+            if (!agendamentos || agendamentos.length === 0) {
+                tbody.innerHTML = '';
+                semAgendamentos.style.display = 'block';
+                return;
+            }
+            
+            semAgendamentos.style.display = 'none';
+            
+            tbody.innerHTML = agendamentos.map(a => `
+                <tr>
+                    <td class="text-nowrap">
+                        <small class="text-muted">${formatarNumero(a.numero)}</small>
+                    </td>
+                    <td>
+                        <span title="${a.mensagem}">${truncarTexto(a.mensagem)}</span>
+                    </td>
+                    <td class="text-nowrap">
+                        <small>${formatarData(a.data_envio)}</small>
+                    </td>
+                    <td>${getStatusBadge(a.status)}</td>
+                    <td>
+                        <button 
+                            class="btn btn-outline-danger btn-sm" 
+                            onclick="deletarAgendamento(${a.id})"
+                            title="Remover"
+                        >
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // ========================================================================
+        // EVENT LISTENERS
+        // ========================================================================
+        
+        document.getElementById('formAgendamento').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const numero = document.getElementById('numero').value.trim();
+            const mensagem = document.getElementById('mensagem').value.trim();
+            const data = document.getElementById('data').value;
+            const hora = document.getElementById('hora').value;
+            
+            // Validação do número
+            if (!validarNumero(numero)) {
+                document.getElementById('numero').classList.add('is-invalid');
+                return;
+            }
+            document.getElementById('numero').classList.remove('is-invalid');
+            
+            // Monta a data no formato esperado
+            const dataEnvio = `${data} ${hora}:00`;
+            
+            // Desabilita o botão durante o envio
+            const btn = document.getElementById('btnAgendar');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Agendando...';
+            
+            const sucesso = await criarAgendamento({
+                numero,
+                mensagem,
+                data_envio: dataEnvio
+            });
+            
+            // Reabilita o botão
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-send me-2"></i>Agendar Mensagem';
+            
+            // Limpa o formulário se sucesso
+            if (sucesso) {
+                document.getElementById('formAgendamento').reset();
+                // Mantém a data de hoje como padrão
+                document.getElementById('data').valueAsDate = new Date();
+            }
+        });
+        
+        document.getElementById('numero').addEventListener('input', (e) => {
+            // Remove caracteres não numéricos
+            e.target.value = e.target.value.replace(/\D/g, '');
+            e.target.classList.remove('is-invalid');
+        });
+        
+        document.getElementById('btnAtualizar').addEventListener('click', () => {
+            carregarAgendamentos();
+        });
+        
+        // ========================================================================
+        // INICIALIZAÇÃO
+        // ========================================================================
+        
+        // Define a data mínima como hoje
+        const hoje = new Date().toISOString().split('T')[0];
+        document.getElementById('data').setAttribute('min', hoje);
+        document.getElementById('data').value = hoje;
+        
+        // Define hora atual como padrão
+        const agora = new Date();
+        const horaAtual = agora.toTimeString().substring(0, 5);
+        document.getElementById('hora').value = horaAtual;
+        
+        // Carrega agendamentos ao iniciar
+        carregarAgendamentos();
+        
+        // Atualiza automaticamente a cada 30 segundos
+        setInterval(carregarAgendamentos, 30000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+/* ============================================
+   Estilos customizados do Agendador WhatsApp
+   ============================================ */
+
+:root {
+    --cor-whatsapp: #25D366;
+    --cor-whatsapp-dark: #128C7E;
+    --cor-fundo: #f0f2f5;
+}
+
+body {
+    background-color: var(--cor-fundo);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Logo Icon */
+.logo-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, var(--cor-whatsapp), var(--cor-whatsapp-dark));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    box-shadow: 0 4px 20px rgba(37, 211, 102, 0.3);
+}
+
+.logo-icon i {
+    font-size: 2.5rem;
+    color: white;
+}
+
+/* Cards */
+.card {
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.card-header {
+    border-bottom: none;
+    font-weight: 600;
+}
+
+/* Botão WhatsApp verde */
+.btn-success {
+    background-color: var(--cor-whatsapp);
+    border-color: var(--cor-whatsapp);
+}
+
+.btn-success:hover {
+    background-color: var(--cor-whatsapp-dark);
+    border-color: var(--cor-whatsapp-dark);
+}
+
+/* Inputs */
+.form-control:focus {
+    border-color: var(--cor-whatsapp);
+    box-shadow: 0 0 0 0.25rem rgba(37, 211, 102, 0.25);
+}
+
+/* Tabela */
+.table {
+    margin-bottom: 0;
+}
+
+.table th {
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+/* Badges */
+.badge {
+    font-weight: 500;
+    padding: 0.5em 0.8em;
+}
+
+/* Toast */
+.toast {
+    border: none;
+}
+
+.toast-header {
+    background-color: transparent;
+    border-bottom: none;
+    color: white;
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+    .container {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .table {
+        font-size: 0.85rem;
+    }
+}
+
+/* Animações */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+    animation: fadeIn 0.3s ease-out;
+}
+
+/* Hover na tabela */
+.table-hover tbody tr:hover {
+    background-color: rgba(37, 211, 102, 0.05);
+}
+
+/* Spinner personalizado */
+.spinner-border-sm {
+    border-color: white;
+    border-right-color: transparent;
+}
